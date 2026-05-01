@@ -1,0 +1,40 @@
+async function descargarPDF(){
+const { jsPDF } = window.jspdf;
+
+let elemento=document.getElementById("contenidoPDF");
+let canvas=await html2canvas(elemento);
+let imgData=canvas.toDataURL("image/png");
+
+let doc=new jsPDF('p','mm','a4');
+let width=210;
+let height=canvas.height*width/canvas.width;
+
+// Header
+doc.setFillColor(11,45,92);
+doc.rect(0,0,210,25,'F');
+
+// Título
+doc.setTextColor(255,216,107);
+doc.setFontSize(16);
+doc.text("HAPPY DESTINOS TRAVEL", 50, 15);
+
+// Contenido
+doc.addImage(imgData,'PNG',0,25,width,height);
+
+// 🔥 CARGAR QR
+let qr = new Image();
+qr.src = "qr.png"; // asegúrate que esté en tu carpeta
+await new Promise(resolve => qr.onload = resolve);
+
+// 🔥 NIT + QR EN LA MISMA LÍNEA
+doc.setTextColor(0,0,0);
+doc.setFontSize(10);
+
+// NIT a la izquierda
+doc.text("NIT: 900123456-7", 10, 285);
+
+// QR pequeño al lado derecho del NIT
+doc.addImage(qr,'PNG',150,270,40,40);
+
+doc.save("PreReserva_Premium.pdf");
+}
